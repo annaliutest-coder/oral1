@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>華語口語表達：聲音演繹與認證試題暖身</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap');
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f0f4f8;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        .game-card { display: none; }
+        .game-card.active { display: block; animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .random-box { min-height: 250px; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; }
+        .special-list-btn { transition: all 0.2s; text-align: left; }
+        .special-list-btn.active { background-color: #f97316; color: white; border-color: #f97316; padding-left: 1.5rem; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+        .modal.active { display: flex; }
+        
+        #notification { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55); z-index: 2000; }
+        #notification.show { transform: translateX(-50%) translateY(0); }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        
+        .voice-card { transition: all 0.3s ease; }
+        .voice-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        
+        .loading-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: white; animation: wave 1.3s linear infinite; }
+        .loading-dot:nth-child(2) { animation-delay: -1.1s; }
+        .loading-dot:nth-child(3) { animation-delay: -0.9s; }
+        @keyframes wave { 0%, 60%, 100% { transform: initial; } 30% { transform: translateY(-10px); } }
+    </style>
+</head>
+<body class="p-4 md:p-8 text-slate-800 text-center">
+
+    <div class="max-w-6xl mx-auto text-center">
+        <!-- 標題與導航 -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-slate-800 mb-2 font-black">🎤 華語口語表達暖身與聲音演繹</h1>
+            <div class="flex flex-wrap justify-center items-center gap-4 mt-4">
+                <button onclick="window.openSettings()" class="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-200 hover:border-orange-400 transition text-xs font-bold text-slate-600">
+                    <span>⚙️ API 設定</span>
+                    <span id="apiStatusBadge" class="w-2 h-2 rounded-full bg-red-400"></span>
+                </button>
+                <label class="flex items-center cursor-pointer bg-white px-4 py-2 rounded-full shadow-sm border border-slate-200 hover:border-indigo-400 transition">
+                    <span class="mr-2 text-xs font-bold text-slate-500 uppercase tracking-widest text-[10px]">✨ 演繹指南專屬：真人高音質模式</span>
+                    <div class="relative">
+                        <input type="checkbox" id="ttsToggle" class="sr-only" onchange="window.togglePremiumMode()">
+                        <div class="block bg-slate-200 w-10 h-6 rounded-full transition"></div>
+                        <div class="dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition transform"></div>
+                    </div>
+                </label>
+            </div>
+            <nav class="flex flex-wrap justify-center gap-2 mt-6">
+                <button onclick="window.showGame('pronounce')" class="px-4 py-2 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition shadow-md active:scale-95 text-xs md:text-sm font-bold">1. 發音快閃店</button>
+                <button onclick="window.showGame('emotion')" class="px-4 py-2 bg-purple-500 text-white rounded-full hover:bg-purple-600 transition shadow-md active:scale-95 text-xs md:text-sm font-bold">2. 語氣百變怪</button>
+                <button onclick="window.showGame('speech')" class="px-4 py-2 bg-emerald-500 text-white rounded-full hover:bg-emerald-600 transition shadow-md active:scale-95 text-xs md:text-sm font-bold">3. 演說急轉彎</button>
+                <button onclick="window.showGame('special')" class="px-4 py-2 bg-orange-500 text-white rounded-full hover:bg-orange-600 transition shadow-md active:scale-95 text-xs md:text-sm font-bold">4. 重點音練習</button>
+                <button onclick="window.showGame('guide')" class="px-4 py-2 bg-slate-800 text-white rounded-full hover:bg-slate-700 transition shadow-md active:scale-95 text-xs md:text-sm font-bold ring-2 ring-slate-300">5. 聲音演繹指南</button>
+            </nav>
+        </header>
+
+        <!-- 分頁 1: 發音快閃店 -->
+        <section id="pronounce" class="game-card active bg-white rounded-2xl p-8 shadow-xl text-center border-t-8 border-blue-500">
+            <h2 class="text-2xl font-bold text-blue-600 mb-4 font-bold uppercase tracking-widest">🏠 發音快閃店</h2>
+            <div id="wordDisplay" class="random-box bg-blue-50 border-4 border-dashed border-blue-200 rounded-xl mb-8 p-10 overflow-hidden relative text-center">
+                <span id="currentWordSpan" class="text-4xl font-bold text-blue-300">點擊按鈕開始挑戰</span>
+            </div>
+            <div class="flex justify-center gap-4">
+                <button onclick="window.nextWord('single')" class="bg-blue-100 text-blue-700 px-6 py-3 rounded-lg font-bold hover:bg-blue-200 transition active:scale-95 shadow-sm">單音節字</button>
+                <button onclick="window.nextWord('double')" class="bg-blue-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-700 shadow-lg transition active:scale-95 shadow-sm">雙音節詞</button>
+            </div>
+        </section>
+
+        <!-- 分頁 2: 語氣百變怪 -->
+        <section id="emotion" class="game-card bg-white rounded-2xl p-8 shadow-xl text-center border-t-8 border-purple-500">
+            <h2 class="text-2xl font-bold text-purple-600 mb-4 font-bold uppercase tracking-widest text-center text-center">👾 語氣百變怪</h2>
+            <div class="grid md:grid-cols-2 gap-4 mb-8">
+                <div class="p-6 bg-purple-50 rounded-xl border-2 border-purple-200 shadow-inner">
+                    <span class="block text-sm text-purple-500 uppercase tracking-widest mb-4 font-bold border-b border-purple-200 pb-2">📜 試題句子</span>
+                    <div id="sentenceDisplay" class="text-lg md:text-xl font-medium text-slate-800 leading-relaxed min-h-[140px] flex items-center justify-center italic text-center text-center">請點擊下方按鈕開始</div>
+                </div>
+                <div class="p-6 bg-orange-50 rounded-xl border-2 border-orange-200 shadow-inner relative text-center text-center">
+                    <span class="block text-sm text-orange-500 uppercase tracking-widest mb-4 font-bold border-b border-orange-200 pb-2">🎭 建議語氣</span>
+                    <div id="moodDisplay" class="text-4xl font-black text-orange-600 h-[100px] flex items-center justify-center drop-shadow-sm text-center">?</div>
+                </div>
+            </div>
+            <button onclick="window.nextEmotion()" class="w-full bg-purple-600 text-white px-8 py-5 rounded-xl font-bold text-xl hover:bg-purple-700 shadow-lg transition transform active:scale-95 shadow-md">隨機抽取句子</button>
+        </section>
+
+        <!-- 分頁 3: 演說急轉彎 -->
+        <section id="speech" class="game-card bg-white rounded-2xl p-8 shadow-xl border-t-8 border-emerald-500 text-center text-center">
+            <h2 class="text-2xl font-bold text-emerald-600 mb-4 font-bold uppercase tracking-widest text-center">🚀 演說急轉彎</h2>
+            <div id="topicDisplay" class="bg-emerald-50 p-8 rounded-xl border-2 border-emerald-200 mb-6 text-center text-center">
+                <h3 class="text-2xl md:text-3xl font-bold text-emerald-800" id="currentTopic">點擊抽取題目</h3>
+            </div>
+            <div id="scaffolding" class="hidden grid grid-cols-2 md:grid-cols-4 gap-3 mb-8 text-center text-xs">
+                <div class="p-3 bg-white border border-emerald-100 rounded shadow-sm font-bold text-emerald-600 text-center">📍 人物/地點</div>
+                <div class="p-3 bg-white border border-emerald-100 rounded shadow-sm font-bold text-emerald-600 text-center">🕒 背景時間</div>
+                <div class="p-3 bg-white border border-emerald-100 rounded shadow-sm font-bold text-emerald-600 text-center">💡 核心事件</div>
+                <div class="p-3 bg-white border border-emerald-100 rounded shadow-sm font-bold text-emerald-600 text-center">📝 心得總結</div>
+            </div>
+            <div class="flex flex-col items-center gap-4 text-center">
+                <div class="text-5xl font-mono font-bold text-slate-700" id="timer">03:00</div>
+                <div class="flex flex-wrap justify-center gap-4 text-center">
+                    <button onclick="window.nextTopic()" class="bg-emerald-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-emerald-700 shadow-md transition active:scale-95 shadow-sm">抽取題目</button>
+                    <button id="timerBtn" onclick="window.toggleTimer()" class="bg-slate-200 text-slate-700 px-6 py-3 rounded-lg font-bold hover:bg-slate-300 transition active:scale-95 text-sm">開始計時</button>
+                    <button id="sampleBtn" onclick="window.showSample()" class="hidden bg-orange-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-orange-600 shadow-md transition active:scale-95 text-sm font-bold">範文建議</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 分頁 4: 重點音練習 -->
+        <section id="special" class="game-card bg-white rounded-2xl p-6 md:p-8 shadow-xl border-t-8 border-orange-500 text-center">
+            <h2 class="text-2xl font-bold text-orange-600 mb-4 font-bold uppercase tracking-widest text-center">🎯 口語重點訓練清單</h2>
+            <div class="flex flex-col md:flex-row gap-6">
+                <div class="w-full md:w-1/3 flex flex-col gap-2 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar text-center text-center" id="specialList"></div>
+                <div class="w-full md:w-2/3 bg-orange-50 border-2 border-orange-200 rounded-2xl p-6 flex flex-col items-center justify-center min-h-[400px] shadow-inner relative overflow-hidden text-center text-sm">
+                    <div id="specialContent" class="w-full h-full flex flex-col items-center justify-center transition-all duration-300 text-center">
+                        <div class="text-blue-300 text-xl italic animate-pulse text-center">請選擇左側練習項目</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 分頁 5: 聲音演繹指南 -->
+        <section id="guide" class="game-card">
+            <div class="bg-slate-900 text-white p-12 rounded-t-2xl text-center relative overflow-hidden text-center text-center">
+                <h2 class="text-4xl md:text-5xl font-black mb-4 tracking-tight underline decoration-orange-500 decoration-4 underline-offset-8">聲音演繹與共鳴訓練實務指南</h2>
+                <p class="text-slate-400 font-bold uppercase tracking-widest text-xl mt-6 text-center">從理論到實戰，修煉真人口語感</p>
+                <div id="apiLoadingOverlay" class="hidden absolute top-4 right-4 flex items-center gap-1">
+                    <div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 md:p-14 space-y-28 rounded-b-2xl shadow-2xl">
+                <!-- 真人語氣修煉法 -->
+                <div class="bg-gradient-to-br from-indigo-50 to-blue-50 p-12 rounded-[2rem] border-2 border-indigo-100 shadow-sm text-left">
+                    <h3 class="text-4xl font-black text-slate-800 mb-12 border-l-[12px] border-indigo-600 pl-6 flex items-center">
+                        <span class="mr-4 text-indigo-600 text-5xl">✨</span> 真人語氣自然修煉法
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-14 text-left">
+                        <div class="p-10 bg-white rounded-3xl border border-indigo-100 flex flex-col justify-between voice-card shadow-lg shadow-lg">
+                            <h4 class="text-2xl font-black text-indigo-800 mb-6 underline underline-offset-8 decoration-indigo-200 italic">1. 對象感訓練</h4>
+                            <p class="text-xl text-slate-600 mb-10 leading-relaxed text-justify">說話時想像正對著某個人。對象變了，聲音就會自然帶有溫度。</p>
+                            <button onclick="window.speak('聽我說，這件事真的不是你想的那樣。', '溫柔、耐心、對老友解釋的語氣')" class="bg-indigo-600 text-white py-6 rounded-2xl font-black text-2xl active:scale-95 shadow-xl transition-all">🔊 聽示範：對象感</button>
+                        </div>
+                        <div class="p-10 bg-white rounded-3xl border border-indigo-100 flex flex-col justify-between voice-card shadow-lg shadow-lg">
+                            <h4 class="text-2xl font-black text-indigo-800 mb-6 underline underline-offset-8 decoration-indigo-200 italic text-center md:text-left">2. 邏輯重音位移</h4>
+                            <p class="text-xl text-slate-600 mb-6 leading-relaxed text-justify">台詞：「你說你因為愛上了他......」</p>
+                            <div class="flex flex-col gap-4">
+                                <button onclick="window.speak('你說你因為愛上了他', '強調「你」')" class="text-lg py-4 bg-slate-100 rounded-xl font-black hover:bg-slate-200 transition">強調：你</button>
+                                <button onclick="window.speak('你說你因為愛上了他', '強調「愛上了」')" class="text-lg py-4 bg-slate-100 rounded-xl font-black hover:bg-slate-200 transition">強調：愛上了</button>
+                                <button onclick="window.speak('你說你因為愛上了他', '強調「他」')" class="text-lg py-4 bg-slate-100 rounded-xl font-black hover:bg-slate-200 transition">強調：他</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 共鳴腔切換 -->
+                <div class="text-left text-left">
+                    <h3 class="text-4xl font-black text-slate-800 mb-12 border-l-[12px] border-blue-600 pl-6 text-blue-600">
+                        ⚡ 共鳴腔切換訓練
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-6 text-center text-[10px]">
+                        <div class="voice-card bg-blue-50 p-6 rounded-2xl border border-blue-100 flex flex-col justify-between min-h-[260px] shadow-sm">
+                            <h4 class="font-black text-blue-800 mb-2 text-xl uppercase text-center">🧠 顱腔</h4>
+                            <p class="text-slate-500 mb-4 italic text-base leading-snug">「歡迎蒞臨全球影展頒獎盛典......」</p>
+                            <button onclick="window.speak('歡迎蒞臨全球影展頒獎盛典', '顱腔、穿透力、頒獎盛典主持人語氣')" class="bg-blue-600 text-white p-4 rounded-xl font-bold text-xl active:scale-95 shadow-md shadow-md">🔊 示範</button>
+                        </div>
+                        <div class="voice-card bg-orange-50 p-6 rounded-2xl border border-orange-100 flex flex-col justify-between min-h-[260px] shadow-sm">
+                            <h4 class="font-black text-orange-800 mb-2 text-xl uppercase text-center">👃 鼻腔</h4>
+                            <p class="text-slate-500 mb-4 italic text-base leading-snug">「您的專屬智能管家為您服務......」</p>
+                            <button onclick="window.speak('您的專屬智能管家為您服務', '鼻腔、輕盈、極致溫柔的智能助手')" class="bg-orange-600 text-white p-4 rounded-xl font-bold text-xl active:scale-95 shadow-md shadow-md">🔊 示範</button>
+                        </div>
+                        <div class="voice-card bg-emerald-50 p-6 rounded-2xl border border-emerald-100 flex flex-col justify-between min-h-[260px] shadow-sm">
+                            <h4 class="font-black text-emerald-800 mb-2 text-xl uppercase text-center">👄 口腔</h4>
+                            <p class="text-slate-500 mb-4 italic text-base leading-snug">「國立臺灣師範大學......」</p>
+                            <button onclick="window.speak('國立臺灣師範大學', '口腔、清晰端莊的播報語氣')" class="bg-emerald-600 text-white p-4 rounded-xl font-bold text-xl active:scale-95 shadow-md shadow-md">🔊 示範</button>
+                        </div>
+                        <div class="voice-card bg-purple-50 p-6 rounded-xl border border-purple-100 flex flex-col justify-between min-h-[260px] shadow-sm text-center text-center text-center">
+                            <h4 class="font-black text-purple-800 mb-2 text-xl uppercase text-center">🗣️ 喉腔</h4>
+                            <p class="text-slate-500 mb-4 italic text-base leading-snug">「窗外的雨滴滴答答地落下......」</p>
+                            <button onclick="window.speak('窗外的雨滴滴答答地落下', '喉腔、低沈、感性的旁白語氣')" class="bg-purple-600 text-white p-4 rounded-xl font-bold text-xl active:scale-95 shadow-md shadow-md">🔊 示範</button>
+                        </div>
+                        <div class="voice-card bg-red-50 p-6 rounded-xl border border-red-100 flex flex-col justify-between min-h-[260px] shadow-sm">
+                            <h4 class="font-black text-red-800 mb-2 text-xl uppercase text-center text-center text-center">🤰 腹腔</h4>
+                            <p class="text-slate-500 mb-4 italic text-base leading-snug">「各位選手請到出發線就位......」</p>
+                            <button onclick="window.speak('各位選手請到出發線就位', '腹腔發力、爆發力、裁判指令')" class="bg-red-600 text-white p-4 rounded-xl font-bold text-xl active:scale-95 shadow-md shadow-md">🔊 示範</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 核心要素詳解 -->
+                <div class="text-left text-left text-left">
+                    <h3 class="text-4xl font-black text-slate-800 mb-12 border-l-[12px] border-orange-600 pl-6 text-orange-600">
+                        🎭 聲音核心演繹：要素與練習步驟
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-14">
+                        <!-- 音色 -->
+                        <div class="bg-white p-12 rounded-[2.5rem] border-2 border-blue-50 shadow-xl voice-card flex flex-col">
+                            <h4 class="font-black text-blue-900 text-3xl mb-8 flex items-center">🌈 音色：變換角色共鳴</h4>
+                            <div class="space-y-8 text-slate-700 flex-grow">
+                                <div class="bg-blue-50 p-8 rounded-3xl">
+                                    <p class="font-black text-blue-800 underline text-xl mb-4 underline-offset-4">操作步驟：</p>
+                                    <ol class="list-decimal list-inside space-y-3 text-lg leading-relaxed">
+                                        <li>生理定位：決定角色身體重心（如：小孩輕高、巨人沈重）。</li>
+                                        <li>共鳴鎖定：選定正確發聲腔室。</li>
+                                    </ol>
+                                </div>
+                                <div class="space-y-4">
+                                    <div class="flex justify-between items-center p-6 bg-slate-50 rounded-2xl border border-blue-100 shadow-sm">
+                                        <p class="text-2xl font-bold">👶 小孩「奶奶我想吃那個......」</p>
+                                        <button onclick="window.speak('奶奶我想吃那個', '幼童撒嬌語氣')" class="text-blue-600 font-black text-3xl hover:scale-110 transition">🔊</button>
+                                    </div>
+                                    <div class="flex justify-between items-center p-6 bg-slate-50 rounded-2xl border border-blue-100 shadow-sm">
+                                        <p class="text-2xl font-bold">👵 老人「時光過得真快啊......」</p>
+                                        <button onclick="window.speak('時光過得真快啊', '年邁滄桑語氣')" class="text-blue-600 font-black text-3xl hover:scale-110 transition">🔊</button>
+                                    </div>
+                                    <div class="flex justify-between items-center p-6 bg-slate-50 rounded-2xl border border-blue-100 shadow-sm">
+                                        <p class="text-2xl font-bold">👹 巨人「是誰在我的領地？」</p>
+                                        <button onclick="window.speak('是誰在我的領地', '低沈威嚴巨人語氣')" class="text-blue-600 font-black text-3xl hover:scale-110 transition">🔊</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 情感 -->
+                        <div class="bg-white p-12 rounded-[2.5rem] border-2 border-red-50 shadow-xl voice-card flex flex-col">
+                            <h4 class="font-black text-red-900 text-3xl mb-8 flex items-center">❤️ 情感：同一台詞多情緒</h4>
+                            <div class="space-y-8 text-slate-700 flex-grow">
+                                <div class="bg-red-50 p-8 rounded-3xl text-lg text-lg">
+                                    <p class="font-black text-red-800 underline text-xl mb-4 underline-offset-4">步驟指南：</p>
+                                    <ol class="list-decimal list-inside space-y-3 text-lg leading-relaxed">
+                                        <li>氣息同步：決定呼吸頻率（驚快哀長）。</li>
+                                        <li>情感上色：決定音準起伏與斷句。</li>
+                                    </ol>
+                                </div>
+                                <div class="grid grid-cols-2 gap-6">
+                                    <div class="flex justify-between items-center p-6 bg-white rounded-2xl border border-red-100 shadow-sm shadow-sm">
+                                        <span class="text-xl font-bold text-red-600">🌟 喜 「真的嗎？」</span>
+                                        <button onclick="window.speak('真的嗎', '非常喜悅驚喜')" class="text-red-500 font-black text-2xl">🔊</button>
+                                    </div>
+                                    <div class="flex justify-between items-center p-6 bg-white rounded-2xl border border-red-100 shadow-sm shadow-sm">
+                                        <span class="text-xl font-bold text-red-600">🔥 怒 「真的嗎？」</span>
+                                        <button onclick="window.speak('真的嗎', '嚴厲質疑憤怒')" class="text-red-500 font-black text-2xl">🔊</button>
+                                    </div>
+                                    <div class="flex justify-between items-center p-6 bg-white rounded-2xl border border-red-100 shadow-sm shadow-sm text-center">
+                                        <span class="text-xl font-bold text-red-600">🥀 哀 「真的嗎......」</span>
+                                        <button onclick="window.speak('真的嗎', '虛弱悲傷遺憾')" class="text-red-500 font-black text-2xl">🔊</button>
+                                    </div>
+                                    <div class="flex justify-between items-center p-6 bg-white rounded-2xl border border-red-100 shadow-sm shadow-sm">
+                                        <span class="text-xl font-bold text-red-600">⚡ 驚 「真的嗎？」</span>
+                                        <button onclick="window.speak('真的嗎', '極度驚訝恐懼')" class="text-red-500 font-black text-2xl">🔊</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 語調 -->
+                        <div class="bg-white p-12 rounded-[2.5rem] border-2 border-emerald-50 shadow-xl voice-card flex flex-col">
+                            <h4 class="font-black text-emerald-900 text-3xl mb-8 flex items-center">📈 語調：旋律與末字</h4>
+                            <div class="space-y-8 text-slate-700 flex-grow text-left">
+                                <div class="bg-emerald-50 p-8 rounded-3xl text-lg text-lg">
+                                    <p class="font-black text-emerald-800 underline text-xl mb-4 underline-offset-4 text-left">核心重點：</p>
+                                    <p class="text-left text-left">末字的「揚、降、平」決定了語句的邏輯重心與態度。</p>
+                                </div>
+                                <div class="space-y-4 text-left text-left text-left">
+                                    <div class="flex justify-between items-center p-6 bg-slate-50 rounded-2xl border border-emerald-100 shadow-sm">
+                                        <p class="text-2xl font-bold">⤴️ 揚調：你要走了？</p>
+                                        <button onclick="window.speak('你要走了？', '語尾大幅上揚、詢問語氣')" class="text-emerald-600 font-black text-3xl">🔊</button>
+                                    </div>
+                                    <div class="flex justify-between items-center p-6 bg-slate-50 rounded-2xl border border-emerald-100 shadow-sm">
+                                        <p class="text-2xl font-bold">⤵️ 降調：你要走了。</p>
+                                        <button onclick="window.speak('你要走了。', '語尾沉穩下降、肯定語氣')" class="text-emerald-600 font-black text-3xl">🔊</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 停頓 -->
+                        <div class="bg-white p-12 rounded-[2.5rem] border-2 border-purple-50 shadow-xl voice-card flex flex-col">
+                            <h4 class="font-black text-purple-900 text-3xl mb-8 flex items-center">⏳ 停頓：留白的藝術</h4>
+                            <div class="space-y-8 text-slate-700 flex-grow text-left">
+                                <div class="bg-purple-50 p-8 rounded-3xl text-lg text-lg">
+                                    <p class="font-black text-purple-800 underline text-xl mb-4 underline-offset-4 text-left text-left text-left text-left">核心重點：</p>
+                                    <p class="text-left">透過停頓 2 秒，製造強烈的心理懸念與權威氣場。</p>
+                                </div>
+                                <div class="space-y-4">
+                                    <div class="flex justify-between items-center p-6 bg-slate-50 rounded-2xl border border-purple-100 shadow-sm">
+                                        <p class="text-2xl font-bold">🧠 心理：冠軍是......王小明！</p>
+                                        <button onclick="window.speak('最後的冠軍是......王小明', '充滿懸疑感、在省略號處停頓兩秒、最後爆發名字')" class="text-purple-600 font-black text-3xl text-center">🔊</button>
+                                    </div>
+                                </div>
+                                <p class="text-lg text-purple-400 font-black italic text-center">※ 「此時無聲勝有聲」</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center bg-slate-900 p-24 rounded-[3rem] border-[6px] border-dashed border-orange-500 text-white">
+                    <p class="text-6xl font-black italic leading-tight text-center">「別只背食譜，<br>進廚房動手做吧！」</p>
+                    <p class="text-2xl text-slate-400 mt-12 italic text-center">— 聲音即人格，語氣即風景 —</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 設定 Modal -->
+        <div id="settingsModal" class="modal p-4" onclick="if(event.target==this) window.closeSettings()">
+            <div class="bg-white rounded-2xl max-w-sm w-full p-8 shadow-2xl text-center text-center">
+                <h3 class="text-xl font-black text-slate-800 mb-2">Gemini API 設定</h3>
+                <p class="text-xs text-slate-400 mb-6 italic leading-relaxed text-center">請輸入您的 API Key 以啟用真人高音質配音模式。此金鑰僅存於您的瀏覽器中。</p>
+                <input type="password" id="apiInput" placeholder="在此貼上您的 API Key" class="w-full px-4 py-3 rounded-xl border-2 border-slate-100 focus:border-indigo-400 outline-none transition mb-4 text-center font-mono text-center">
+                <div class="flex gap-2">
+                    <button onclick="window.saveApiKey()" class="flex-1 bg-indigo-600 text-white py-3 rounded-xl font-bold active:scale-95 transition shadow-sm shadow-sm text-center">儲存金鑰</button>
+                    <button onclick="window.closeSettings()" class="bg-slate-100 text-slate-400 px-4 rounded-xl hover:bg-slate-200">取消</button>
+                </div>
+                <p class="text-[9px] text-slate-400 mt-4 underline text-center"><a href="https://aistudio.google.com/app/apikey" target="_blank">點此獲取免費 API Key</a></p>
+            </div>
+        </div>
+
+        <div id="notification" class="bg-slate-800 text-white px-6 py-3 rounded-full shadow-2xl text-center min-w-[200px] pointer-events-none opacity-0"></div>
+
+        <footer class="mt-12 p-6 bg-slate-800 text-slate-300 rounded-xl text-[10px] text-center uppercase tracking-widest font-bold text-center">
+            <p>2023-2025 Education Lab | Natural Voice Engine</p>
+        </footer>
+    </div>
+
+    <script>
+        const apiKey = ""; 
+
+        const specialData = [
+            { title: "1. 二 (èr)", pinyin: "èr", focus: "捲舌元音", examples: ["耳 (ěr)", "而 (ér)", "貳 (èr)", "兒童 (értóng)"], tips: "舌尖向後縮並向上捲起，動程到位。" },
+            { title: "2. 惹 (rě)", pinyin: "rě", focus: "翹舌聲母 r-", examples: ["熱 (rè)", "肉 (ròu)", "若 (ruò)", "人 (rén)"], tips: "舌尖向上翹起靠近硬顎前部，氣流自然流出。" },
+            { title: "3. 憑 (píng)", pinyin: "píng", focus: "後鼻音 -ing", examples: ["平 (píng)", "冰 (bīng)", "星 (xīng)", "靈 (líng)"], tips: "舌尖後縮與軟顎接觸，確保鼻音飽滿。" },
+            { title: "4. 手 (shǒu)", pinyin: "shǒu", focus: "翹舌聲母 sh-", examples: ["書 (shū)", "山 (shān)", "水 (shuǐ)", "獸 (shòu)"], tips: "複韻母 ou 由 o 滑向 u，口形變圓。" },
+            { title: "5. 風範 (fēngfàn)", pinyin: "fēngfàn", focus: "後鼻音 → 前鼻音", examples: ["生產 (shēngchǎn)", "正反 (zhèngfǎn)", "承擔 (chéngdān)"], tips: "注意從舌根後部的 ng 迅速轉換到舌尖的 n。" },
+            { title: "6. 真誠 (zhēnchéng)", pinyin: "zhēnchéng", focus: "前鼻音 → 後鼻音", examples: ["深層 (shēncéng)", "戰場 (zhànchǎng)", "真正 (zhēnzhèng)"], tips: "前鼻音 n 要乾脆，後鼻音 ng 空間感要大。" },
+            { title: "7. 老伴兒 (lǎobànr)", pinyin: "lǎobànr", focus: "兒化韻", examples: ["一點兒 (yìdiǎnr)", "心眼兒 (xīnyǎnr)"], tips: "尾音 n 脫落並鼻化，捲舌需流暢。" },
+            { title: "8. 容忍 (róngrěn)", pinyin: "róngrěn", focus: "r- 連續發音", examples: ["仍然 (réngrán)", "柔弱 (róuruò)"], tips: "連續翹舌音需保持肌肉張力。" },
+            { title: "9. 去啊 (qù a)", pinyin: "qù a", focus: "ǚ + 啊 → ya", examples: ["去啊 (qù a)"], tips: "受前字 ǚ 影響，「啊」與前連音變成 ya" },
+            { title: "10. 走啊 (zǒu a)", pinyin: "zǒu a", focus: "u + 啊 → wa", examples: ["走啊 (zǒu a)"], tips: "受前字 u 影響，「啊」與前連音變成 wa" },
+            { title: "11. 搭棚 (dāpéng)", pinyin: "dāpéng", focus: "-eng 發音", examples: ["搭棚 (dāpéng)", "豐富 (fēngfù)"], tips: "重點在於 peng、feng 的 [e] 要清晰，嚴禁發成 [o]。" }
+        ];
+
+        const data = {
+            single: ['兒', '疊', '瘦', '彩', '辣', '虐', '撇', '揣', '挪', '瞅', '惹', '儒', '晉', '鷹', '庫', '植', '猴', '燙', '祖', '曼', '捉', '洋', '豐', '果', '遠', '僧', '儒'],
+            double: ['小別', '根本', '不可', '腦子', '凌晨', '本性', '念頭', '米酒', '簡單', '饒命', '成長', '宿舍', '複方', '妹妹', '快點兒', '難得', '架子', '談吐', '腳踝', '警報', '猩猩', '優渥', '參差', '做主', '神速', '一塊兒', '看護', '天啊', '冷暖', '我們', '不去', '溜達', '彆扭', '噴香', '琢磨', '稀奇', '爽快', '囉嗦', '講究', '利索', '得勁', '乾脆', '痛快'],
+            sentences: [
+                { text: "身體健康平安，就是人生最大的幸福。", mood: "🥰 溫暖知足" },
+                { text: "奮起湖除了鐵路便當之外，野生愛玉是最有名的招牌冰品了。", mood: "🤩 熱情介紹" },
+                { text: "我終於明白，每一條路徑都有它不得不這樣跋涉的理由。", mood: "🧘 深沉感悟" },
+                { text: "消防隊員奮不顧身地衝進火場裡救人，令人敬佩。", mood: "🫡 充滿敬意" },
+                { text: "你說你因為愛上了他......真的嗎？", mood: "⚡ 驚喜/不解" },
+                { text: "杜鵑花爭奇鬥艷，正是春意盎然的最佳寫照吧！", mood: "🤩 驚喜讚嘆" },
+                { text: "聽你一席話，有如暮鼓晨鐘般，使我大徹大悟。", mood: "🥰 誠摯感激" }
+            ],
+            topics: [{ id: "2024", text: "題目：我最喜歡的一部劇 (2024)" },{ id: "2025", text: "題目：難忘的旅行 (2025)" },{ id: "2023", text: "題目：我最敬佩的一個人 (2023)" }],
+            topicDetails: { "2024": "今天我要分享的是《請回答1988》。這部劇細膩刻劃了五個家庭之間的情誼......教會我珍惜與親友相處的時光。", "2025": "兩年前我獨自前往台灣東部的花蓮之旅，聽著浪花拍打鵝卵石的聲響......", "2023": "我最敬佩的是我的中學老師。他不僅是知識的傳遞者，更是心靈的引路人......" }
+        };
+
+        const pools = { single: [], double: [], sentences: [], topics: [] };
+        let currentYear = "";
+
+        // API 管理
+        window.openSettings = () => document.getElementById('settingsModal').classList.add('active');
+        window.closeSettings = () => document.getElementById('settingsModal').classList.remove('active');
+        window.saveApiKey = () => {
+            const key = document.getElementById('apiInput').value.trim();
+            if(key) {
+                sessionStorage.setItem('gemini_api_key', key);
+                window.updateApiBadge(true);
+                window.showNotification("✅ 金鑰已就緒");
+                window.closeSettings();
+            }
+        };
+        window.updateApiBadge = (ready) => {
+            const b = document.getElementById('apiStatusBadge');
+            if(b) {
+                b.classList.remove('bg-red-400', 'bg-green-400');
+                b.classList.add(ready ? 'bg-green-400' : 'bg-red-400');
+            }
+        };
+
+        window.togglePremiumMode = () => {
+            const storedKey = sessionStorage.getItem('gemini_api_key');
+            const toggle = document.getElementById('ttsToggle');
+            if(toggle.checked && !storedKey && !apiKey) {
+                toggle.checked = false;
+                window.showNotification("⚠️ 請先設定 API Key");
+                window.openSettings();
+                return;
+            }
+            const dot = document.querySelector('.dot');
+            dot.style.transform = toggle.checked ? "translateX(16px)" : "translateX(0)";
+            toggle.nextElementSibling.classList.toggle('bg-indigo-600', toggle.checked);
+            toggle.nextElementSibling.classList.toggle('bg-slate-200', !toggle.checked);
+        };
+
+        // TTS 核心
+        window.speak = async (text, emotion) => {
+            const storedKey = sessionStorage.getItem('gemini_api_key');
+            const effectiveKey = (storedKey && storedKey.length > 5) ? storedKey : apiKey;
+            if (document.getElementById('ttsToggle').checked && effectiveKey) {
+                await window.speakWithGeminiWithRetry(text, emotion, effectiveKey);
+            } else {
+                window.speakStandard(text);
+            }
+        };
+
+        window.speakStandard = (text) => {
+            if (!window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'zh-TW';
+            window.speechSynthesis.speak(u);
+        };
+
+        window.speakWithGeminiWithRetry = async (text, emotion, key) => {
+            const maxRetries = 5;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    await window.performSpeakRequest(text, emotion, key);
+                    return; 
+                } catch (err) {
+                    if (i === maxRetries - 1) {
+                        window.showNotification(`❌ 失敗: ${err.message}`);
+                        throw err;
+                    }
+                    const delay = Math.pow(2, i) * 1000;
+                    await new Promise(r => setTimeout(r, delay));
+                }
+            }
+        };
+
+        window.performSpeakRequest = async (text, emotion, key) => {
+            document.getElementById('apiLoadingOverlay')?.classList.remove('hidden');
+            const payload = {
+                contents: [{ parts: [{ text: `請示範：${text}。語氣：${emotion}` }] }],
+                generationConfig: { responseModalalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } } },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${key}`, {
+                    method: 'POST',
+                    body: JSON.stringify(payload),
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                if (!response.ok) {
+                    const errorJson = await response.json().catch(() => ({}));
+                    throw new Error(errorJson.error?.message || `HTTP ${response.status}`);
+                }
+                const r = await response.json();
+                const audioData = r.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData;
+                if (!audioData) throw new Error("無音訊");
+                window.playPCM(audioData.data, audioData.mimeType);
+            } finally {
+                document.getElementById('apiLoadingOverlay')?.classList.add('hidden');
+            }
+        };
+
+        window.playPCM = (base64, mime) => {
+            const pcm = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+            const rate = parseInt(mime.match(/rate=(\d+)/)?.[1] || "24000");
+            const buffer = new ArrayBuffer(44), view = new DataView(buffer);
+            const s = (o, str) => { for(let i=0;i<str.length;i++) view.setUint8(o+i, str.charCodeAt(i)); };
+            s(0,'RIFF'); view.setUint32(4, 36+pcm.length, true); s(8,'WAVE'); s(12,'fmt '); view.setUint32(16,16,true);
+            view.setUint16(20,1,true); view.setUint16(22,1,true); view.setUint32(24,rate,true);
+            view.setUint32(28,rate*2,true); view.setUint16(32,2,true); view.setUint16(34,16,true);
+            s(36,'data'); view.setUint32(40,pcm.length,true);
+            const blob = new Blob([buffer, pcm], { type: 'audio/wav' });
+            new Audio(URL.createObjectURL(blob)).play();
+        };
+
+        // 抽取邏輯修正
+        window.showGame = (id) => {
+            document.querySelectorAll('.game-card').forEach(c => c.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id === 'special') window.loadSpecialDetail(0);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.nextWord = (type) => {
+            if (!pools[type] || pools[type].length === 0) {
+                pools[type] = [...data[type]].sort(() => Math.random() - 0.5);
+            }
+            const word = pools[type].pop();
+            const span = document.getElementById('currentWordSpan');
+            span.innerText = word;
+            span.className = (type === 'double') ? "text-6xl md:text-7xl font-black text-blue-800" : "text-8xl font-black text-blue-800";
+        };
+
+        window.nextEmotion = () => {
+            if (pools.sentences.length === 0) pools.sentences = [...data.sentences].sort(() => Math.random() - 0.5);
+            const s = pools.sentences.pop();
+            document.getElementById('sentenceDisplay').innerText = s.text;
+            document.getElementById('moodDisplay').innerText = s.mood;
+        };
+
+        window.nextTopic = () => {
+            const t = data.topics[Math.floor(Math.random()*3)];
+            currentYear = t.id;
+            document.getElementById('topicDisplay').innerHTML = `<h3 class="text-2xl md:text-3xl font-bold text-emerald-800">${t.text}</h3>`;
+            document.getElementById('scaffolding').classList.remove('hidden');
+            document.getElementById('sampleBtn').classList.remove('hidden');
+        };
+
+        function initSpecialList() {
+            const c = document.getElementById('specialList');
+            if(!c) return;
+            c.innerHTML = "";
+            specialData.forEach((item, i) => {
+                const b = document.createElement('button');
+                b.className = "special-list-btn w-full px-4 py-3 rounded-xl font-bold border-2 border-orange-100 hover:bg-orange-100 transition truncate text-xs";
+                b.innerText = item.title;
+                b.onclick = () => window.loadSpecialDetail(i);
+                c.appendChild(b);
+            });
+        }
+
+        window.loadSpecialDetail = (idx) => {
+            const item = specialData[idx];
+            document.querySelectorAll('.special-list-btn').forEach((b, i) => i === idx ? b.classList.add('active') : b.classList.remove('active'));
+            const c = document.getElementById('specialContent');
+            if(!c) return;
+            const ex = item.examples.map(e => `<span class="bg-white px-5 py-3 rounded-lg shadow-sm border border-orange-200 text-orange-700 font-bold text-xl md:text-2xl">📄 ${e}</span>`).join('');
+            c.innerHTML = `
+                <div class="text-7xl md:text-8xl font-black text-orange-600 mb-6 text-center">${item.pinyin}</div>
+                <div class="px-8 py-3 bg-orange-500 text-white rounded-full font-black mb-8 text-lg mx-auto w-fit text-center shadow-md">${item.focus}</div>
+                <div class="bg-white p-10 rounded-2xl border-l-8 border-orange-400 shadow-sm text-left mx-auto max-w-xl w-full">
+                    <p class="text-2xl text-slate-700 italic mb-8 leading-relaxed text-justify font-bold">${item.tips}</p>
+                    <div class="flex flex-wrap gap-6 justify-center">${ex}</div>
+                </div>`;
+        };
+
+        window.showSample = () => {
+            document.getElementById('modalContent').innerText = data.topicDetails[currentYear];
+            document.getElementById('sampleModal').classList.add('active');
+        };
+        window.closeSample = () => document.getElementById('sampleModal').classList.remove('active');
+        window.showNotification = (msg) => {
+            const n = document.getElementById('notification');
+            n.innerText = msg; n.classList.add('show', 'opacity-100');
+            setTimeout(() => n.classList.remove('show', 'opacity-100'), 4000);
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initSpecialList();
+            const key = sessionStorage.getItem('gemini_api_key');
+            if(key && key.length > 5) window.updateApiBadge(true);
+        });
+    </script>
+</body>
+</html>
